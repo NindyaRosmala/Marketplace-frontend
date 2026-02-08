@@ -1,8 +1,9 @@
 export interface Product {
-  id: string;
+  _id: string;
   name: string;
   description: string;
   quantity: number;
+  seller: string;
 }
 
 export async function getAllProducts(): Promise<Product[]> {

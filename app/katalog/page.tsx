@@ -1,35 +1,41 @@
 "use client";
 
-import { useEffect, useState, useContext } from "react";
-import { getAllProducts } from "@/lib/api/GetSemuaProduct";
-import { ProductCard } from "@/components/UI/ProductCard";
-import { SearchContext } from "@/context/SearchContext";
+import { ProductGrid } from "@/components/ProductGrid";
+import { useUser } from "@/context/UserContext";
+import { Button } from "@/components/UI/Button";
+import { Plus } from "lucide-react";
+import { AddProductDrawer } from "@/components/UI/AddProductsDrawer";
+import { useState } from "react";
 
-export function ProductGrid() {
-  const [products, setProducts] = useState<any[]>([]);
-  const { search } = useContext(SearchContext);
-
-  useEffect(() => {
-    getAllProducts().then(setProducts);
-  }, []);
-
-  const filtered = products.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase())
-  );
+export default function KatalogPage() {
+  const { type } = useUser();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   return (
-    <div>
-      {/* Hanya Grid-nya saja tanpa judul halaman */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        {filtered.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">Katalog Produk</h1>
+
+        {/* Tombol tambah produk hanya untuk seller */}
+        {type === "seller" && (
+          <Button
+            onClick={() => setIsDrawerOpen(true)}
+            className="bg-blue-600 text-white h-10 px-4 rounded-md text-sm font-normal flex items-center gap-2"
+          >
+            <Plus size={16} /> Tambah Produk
+          </Button>
+        )}
       </div>
 
-      {filtered.length === 0 && (
-        <div className="text-center py-10">
-          <p className="text-xs text-gray-500">Produk tidak ditemukan...</p>
-        </div>
+      <ProductGrid />
+
+      {/* Drawer hanya untuk seller */}
+      {type === "seller" && (
+        <AddProductDrawer
+          open={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          onSuccess={() => window.location.reload()} // atau panggil refresh state
+        />
       )}
     </div>
   );

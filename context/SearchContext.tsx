@@ -1,13 +1,19 @@
 "use client";
-import { createContext, useState, ReactNode } from "react";
+import { createContext, useState, ReactNode, Dispatch, SetStateAction } from "react";
 
-export const SearchContext = createContext({
+interface SearchContextType {
+  search: string;
+  setSearch: Dispatch<SetStateAction<string>>;
+}
+
+export const SearchContext = createContext<SearchContextType>({
   search: "",
-  setSearch: (v: string) => {},
+  setSearch: () => {}, // ini hanya default, tidak masalah
 });
 
 export function SearchProvider({ children }: { children: ReactNode }) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState<string>("");
+
   return (
     <SearchContext.Provider value={{ search, setSearch }}>
       {children}

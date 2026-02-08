@@ -1,39 +1,17 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { getAllProducts, Product } from "@/lib/api/GetSemuaProduct";
+import { useProducts } from "@/context/ProductContext";
 import { ProductCard } from "@/components/UI/ProductCard";
 import { useSearchParams } from "next/navigation";
+import { Product } from "@/lib/api/GetSemuaProduct";
 
 export function ProductKatalog() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { products } = useProducts(); // ambil langsung dari context
   const searchParams = useSearchParams();
   const query = searchParams.get("q")?.toLowerCase() || "";
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getAllProducts();
-        setProducts(data);
-      } catch (err) {
-        console.error("Gagal load produk:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
-
-  const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(query) || 
+  const filteredProducts = products.filter((p: Product) =>
+    p.name.toLowerCase().includes(query) ||
     p.description.toLowerCase().includes(query)
-  );
-
-  if (loading) return (
-    <div className="flex h-64 items-center justify-center font-bold italic text-primary animate-pulse text-xl">
-      LOADING NINDYASTORE...
-    </div>
   );
 
   return (
@@ -46,15 +24,15 @@ export function ProductKatalog() {
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {filteredProducts.map((p) => (
-          <ProductCard key={p.id} product={p} />
+        {filteredProducts.map((p: Product) => (
+          <ProductCard key={p._id} product={p} />
         ))}
       </div>
 
       {filteredProducts.length === 0 && (
         <div className="text-center py-24 border border-dashed border-border rounded-[2rem] bg-card/50">
           <p className="text-muted-foreground font-medium">
-            Produk <span className="text-primary font-bold italic">"{query}"</span> tidak ditemukan.
+            Memuat Produk...
           </p>
         </div>
       )}

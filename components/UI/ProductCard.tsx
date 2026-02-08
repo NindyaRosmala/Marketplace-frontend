@@ -3,9 +3,13 @@ import { Card } from "@/components/UI/Card";
 import { Button } from "@/components/UI/Button";
 import { useState } from "react";
 import { ShoppingCart, Plus, Minus } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 
 export function ProductCard({ product }: any) {
   const [qty, setQty] = useState(1);
+  const router = useRouter();
+
 
   return (
     // 'flex flex-col h-full' memastikan kartu memiliki tinggi yang sama dan konten bisa didorong ke bawah
@@ -30,27 +34,16 @@ export function ProductCard({ product }: any) {
         <div className="mt-auto pt-4 space-y-3">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold text-primary italic">Stok: {product.quantity}</span>
-            <div className="flex items-center gap-3 bg-secondary/50 px-2 py-1 rounded-full border border-border">
-              <button 
-                onClick={() => setQty(Math.max(1, qty - 1))}
-                className="hover:text-primary transition-colors"
-              >
-                <Minus size={14} />
-              </button>
-              <span className="font-bold w-4 text-center">{qty}</span>
-              <button 
-                onClick={() => setQty(qty + 1)}
-                className="hover:text-primary transition-colors"
-              >
-                <Plus size={14} />
-              </button>
-            </div>
+            
           </div>
 
-          <Button className="w-full flex gap-2 bg-[#E26643] hover:bg-[#E26643]/90 text-white rounded-xl py-5 font-bold shadow-sm transition-transform active:scale-95">
-            <ShoppingCart size={16} />
-            Checkout
+          <Button
+            onClick={() => router.push(`/products/${product._id}`)}
+            className="w-full flex gap-2 bg-[#E26643] hover:bg-[#E26643]/90 text-white rounded-xl py-5 font-bold shadow-sm transition-transform active:scale-95"
+          >
+            Detail
           </Button>
+
         </div>
       </div>
     </Card>
